@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway.">
+  <meta name="theme-color" content="#0a111d">
+  <title>PLC Modbus Safety Controller | Motor interlock simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body style="--accent:#ffc06a">
+  <nav aria-label="Project">
+    <span>PLC Modbus Safety Controller</span>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller">View on GitHub</a>
+  </nav>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="language">C++ · Terminal application</p>
+        <h1 id="headline">Motor interlock simulator</h1>
+        <p>Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway.</p>
+        <div class="command" aria-labelledby="start">
+          <h2 id="start">Run in one command</h2>
+          <div class="command-inner">
+            <div class="platforms">
+              <div role="group" aria-label="Operating system">
+                <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh">Linux / macOS</button>
+                <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.ps1 | iex">Windows</button>
+              </div>
+              <button class="copy" type="button">Copy</button>
+            </div>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh</code></pre>
+          </div>
+          <p class="feedback" role="status"></p>
+        </div>
+      </div>
+      <figure class="terminal">
+        <img src="assets/demo.gif" width="1100" height="510" alt="An oily-water transfer pump starts through permissives, trips on emergency stop, rejects an unsafe reset and recovers after the input clears.">
+        <figcaption>Terminal recording · Simulated offshore data</figcaption>
+      </figure>
+    </section>
+    <section class="details" aria-label="Quick documentation">
+      <article><h2>Where it fits</h2><ul><li>Exercise motor startup, emergency stop and reset permissives in a controlled commissioning scenario.</li><li>Show operators how state and permissive bits appear in the Modbus register map.</li></ul></article>
+      <article><h2>CLI options</h2>
+        <p><code>--demo</code> starts the replay. Add <code>--fast</code> to skip delays. Use <code>--help</code> for usage.</p>
+        <p>The CLI replays the built-in scenario. For custom input sequences use the MotorController and ModbusProcessor interfaces or the native test harness.</p>
+      </article>
+      <article><h2>How it works</h2><p>The C++20 MotorController owns transition and timing logic. ModbusProcessor maps function 3 register reads and restricted function 6 commands to the controller. The CLI exchanges in-memory frames. The plc/ directory contains Structured Text references.</p></article>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller#cli-reference">Full CLI reference</a>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/releases/latest">Download releases</a>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/blob/main/LICENSE">License</a>
+  </footer>
+</body>
+</html>

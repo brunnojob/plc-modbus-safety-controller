@@ -1,0 +1,53 @@
+name: Record terminal demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'Main.java'
+      - 'Program.cs'
+      - '*.csproj'
+      - 'Makefile'
+      - 'CMakeLists.txt'
+      - 'demo.tape'
+      - '.github/workflows/demo-gif.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terminal-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare demo
+        run: mkdir -p assets
+      - name: Build the live CLI
+        run: cmake -S . -B build && cmake --build build
+      - name: Record the live program
+        uses: charmbracelet/vhs-action@0aaf74bab0f8f2acdeb31659800925cce8923073 # v3.0.0
+        with:
+          version: 'v2.0.0'
+          path: demo.tape
+      - name: Commit the recording
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          test -s assets/demo.gif
+          git add -- assets/demo.gif
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: record terminal demo'
+          git push origin "HEAD:refs/heads/$BRANCH"
