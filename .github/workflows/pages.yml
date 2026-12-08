@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'web/**'
+      - 'include/**'
+      - 'src/motor.cpp'
+      - 'scripts/build-pages.sh'
+      - 'tests/web-simulator.mjs'
       - 'assets/demo.gif'
       - 'run.sh'
       - 'run.ps1'
@@ -26,17 +31,22 @@ jobs:
   build:
     if: github.ref_name == github.event.repository.default_branch && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Assemble the site
+      - name: Install Emscripten 4.0.23
         run: |
-          mkdir -p _site/assets
-          cp docs/index.html docs/style.css docs/site.js _site/
-          cp assets/demo.gif _site/assets/
+          git clone --quiet --depth 1 --branch 4.0.23 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 4.0.23
+          "$RUNNER_TEMP/emsdk/emsdk" activate 4.0.23
+      - name: Build the site and test the WebAssembly controller
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          bash scripts/build-pages.sh
+          node tests/web-simulator.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

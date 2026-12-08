@@ -29,3 +29,5 @@ build-native/
 runtime-regressions
 
 .netlify/
+
+/_site/

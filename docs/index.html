@@ -3,56 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway.">
-  <meta name="theme-color" content="#0a111d">
-  <title>PLC Modbus Safety Controller | Motor interlock simulator</title>
+  <meta name="description" content="Replay an emergency stop and test the reset interlock on a simulated offshore transfer pump.">
+  <meta name="theme-color" content="#101720">
+  <title>PLC Modbus Safety Controller | Pump interlock simulator</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
+  <script src="simulator.js" type="module"></script>
 </head>
-<body style="--accent:#ffc06a">
+<body>
   <nav aria-label="Project">
-    <span>PLC Modbus Safety Controller</span>
-    <a href="https://github.com/brunnojob/plc-modbus-safety-controller">View on GitHub</a>
+    <a class="project" href="./">PLC Modbus Safety Controller</a>
+    <div>
+      <a href="#terminal">Terminal replay</a>
+      <a href="https://github.com/brunnojob/plc-modbus-safety-controller">Source code</a>
+    </div>
   </nav>
   <main>
-    <section class="hero" aria-labelledby="headline">
+    <section class="intro" aria-labelledby="headline">
       <div>
-        <p class="language">C++ · Terminal application</p>
-        <h1 id="headline">Motor interlock simulator</h1>
-        <p>Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway.</p>
-        <div class="command" aria-labelledby="start">
-          <h2 id="start">Run in one command</h2>
-          <div class="command-inner">
-            <div class="platforms">
-              <div role="group" aria-label="Operating system">
-                <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh">Linux / macOS</button>
-                <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.ps1 | iex">Windows</button>
-              </div>
-              <button class="copy" type="button">Copy</button>
-            </div>
-            <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh</code></pre>
+        <p class="eyebrow">P-401B · OFFSHORE TRANSFER PUMP</p>
+        <h1 id="headline">What happens after an E-stop?</h1>
+        <p class="lead">Follow an oily-water transfer pump through startup, an emergency stop and a blocked reset. Clear the fault and verify that a valid reset leaves the pump stopped.</p>
+      </div>
+      <div class="scope">
+        <h2>Commissioning check</h2>
+        <p>Can the operator reset with an active fault? Does the trip stay latched once the fault clears? Can reset itself restart the pump?</p>
+        <p class="engine">C++ / WebAssembly · Modbus TCP frames in memory</p>
+      </div>
+    </section>
+
+    <section class="simulator" aria-labelledby="sim-title">
+      <header class="sim-header">
+        <div>
+          <h2 id="sim-title">Interlock simulator</h2>
+          <p>Run the guided replay or change the inputs manually.</p>
+        </div>
+        <button type="button" class="primary" id="replay" disabled>Replay E-stop sequence</button>
+      </header>
+      <div class="readouts">
+        <div class="readout state" id="state-card" data-state="loading">
+          <span>Motor state</span><strong id="motor-state">Loading</strong><small>Holding register 0</small>
+        </div>
+        <div class="readout"><span>Transition count</span><strong id="sequence">—</strong><small>Holding registers 1–2</small></div>
+        <div class="readout"><span>Input word</span><strong id="input-word">—</strong><small>Holding register 3</small></div>
+      </div>
+      <div class="sim-body">
+        <fieldset id="panel-inputs" disabled>
+          <legend>Simulated panel</legend>
+          <label><input type="checkbox" data-bit="1" data-set="E-stop pressed." data-clear="E-stop released."> E-stop pressed</label>
+          <label><input type="checkbox" data-bit="2" data-set="Guard closed." data-clear="Guard opened." checked> Guard closed</label>
+          <label><input type="checkbox" data-bit="4" data-set="Pressure recovered." data-clear="Pressure permissive lost." checked> Pressure healthy</label>
+          <label><input type="checkbox" data-bit="8" data-set="Motor overload present." data-clear="Motor overload cleared."> Motor overload</label>
+          <div class="commands">
+            <button type="button" data-action="1">Start pump</button>
+            <button type="button" data-action="2">Stop</button>
+            <button type="button" data-action="3">Reset trip</button>
           </div>
-          <p class="feedback" role="status"></p>
+        </fieldset>
+        <div class="events">
+          <h3>Event log</h3>
+          <p id="sim-message" role="status">Loading the C++ controller…</p>
+          <div class="log-scroll">
+            <table>
+              <thead><tr><th scope="col">Time</th><th scope="col">State</th><th scope="col">Event</th></tr></thead>
+              <tbody id="event-log"></tbody>
+            </table>
+          </div>
         </div>
       </div>
+      <footer class="sim-footer">Synthetic I/O stays in this browser. Command requests use FC06 and readbacks use FC03.</footer>
+      <noscript>Enable JavaScript for the interactive simulator. The terminal replay is available below.</noscript>
+    </section>
+
+    <section class="terminal-section" id="terminal" aria-labelledby="terminal-title">
+      <div class="command">
+        <h2 id="terminal-title">Run the same scenario in a terminal</h2>
+        <p>The terminal CLI uses the same motor state machine and Modbus frame processor.</p>
+        <div class="command-inner">
+          <div class="platforms">
+            <div role="group" aria-label="Operating system">
+              <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh">Linux / macOS</button>
+              <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.ps1 | iex">Windows</button>
+            </div>
+            <button class="copy" type="button">Copy command</button>
+          </div>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/plc-modbus-safety-controller/main/run.sh | sh</code></pre>
+        </div>
+        <p class="feedback" role="status"></p>
+      </div>
       <figure class="terminal">
-        <img src="assets/demo.gif" width="1100" height="510" alt="An oily-water transfer pump starts through permissives, trips on emergency stop, rejects an unsafe reset and recovers after the input clears.">
-        <figcaption>Terminal recording · Simulated offshore data</figcaption>
+        <img src="assets/demo.gif" width="1100" height="510" alt="Terminal recording of a motor startup, emergency stop, rejected reset and recovery.">
+        <figcaption>Terminal recording of the simulated pump</figcaption>
       </figure>
     </section>
-    <section class="details" aria-label="Quick documentation">
-      <article><h2>Where it fits</h2><ul><li>Exercise motor startup, emergency stop and reset permissives in a controlled commissioning scenario.</li><li>Show operators how state and permissive bits appear in the Modbus register map.</li></ul></article>
-      <article><h2>CLI options</h2>
-        <p><code>--demo</code> starts the replay. Add <code>--fast</code> to skip delays. Use <code>--help</code> for usage.</p>
-        <p>The CLI replays the built-in scenario. For custom input sequences use the MotorController and ModbusProcessor interfaces or the native test harness.</p>
-      </article>
-      <article><h2>How it works</h2><p>The C++20 MotorController owns transition and timing logic. ModbusProcessor maps function 3 register reads and restricted function 6 commands to the controller. The CLI exchanges in-memory frames. The plc/ directory contains Structured Text references.</p></article>
-    </section>
   </main>
-  <footer>
-    <a href="https://github.com/brunnojob/plc-modbus-safety-controller#cli-reference">Full CLI reference</a>
-    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/releases/latest">Download releases</a>
-    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/blob/main/LICENSE">License</a>
+  <footer class="site-footer">
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller#architecture">Architecture</a>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/releases/latest">Releases</a>
+    <a href="https://github.com/brunnojob/plc-modbus-safety-controller/blob/main/LICENSE">MIT license</a>
   </footer>
 </body>
 </html>

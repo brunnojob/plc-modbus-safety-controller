@@ -4,7 +4,7 @@
 
 [![Build](https://github.com/brunnojob/plc-modbus-safety-controller/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/brunnojob/plc-modbus-safety-controller/actions/workflows/release.yml) [![Release](https://img.shields.io/github/v/release/brunnojob/plc-modbus-safety-controller)](https://github.com/brunnojob/plc-modbus-safety-controller/releases/latest) [![License](https://img.shields.io/github/license/brunnojob/plc-modbus-safety-controller)](LICENSE) [![Language](https://img.shields.io/github/languages/top/brunnojob/plc-modbus-safety-controller?label=language)](https://github.com/brunnojob/plc-modbus-safety-controller)
 
-Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway. [Open the project site](https://brunnojob.github.io/plc-modbus-safety-controller/)
+Replay motor permissives, trips and reset decisions with a C++ motor state machine and an in-memory Modbus TCP gateway. [Run the interactive simulator](https://brunnojob.github.io/plc-modbus-safety-controller/)
 
 ## Quick Start (Zero Install — 1 Command)
 
@@ -29,6 +29,10 @@ Each launcher downloads the platform archive and its SHA-256 checksum, executes 
 
 The replay uses synthetic records and illustrative thresholds for training and diagnostics.
 
+The browser simulator reproduces a commissioning check for a transfer pump. Replay the emergency-stop sequence to see an unsafe reset rejected, a trip stay latched when the input clears, and a successful reset return the pump to STOPPED. A separate Start command begins the next run. The site compiles the repository's C++ motor and Modbus processor to WebAssembly and exchanges frames locally.
+
+To build the site with Emscripten 4.0.23 active, run `bash scripts/build-pages.sh`, then `node tests/web-simulator.mjs` and `python -m http.server --directory _site`.
+
 ## CLI reference
 
 | Argument | Behavior |
@@ -52,25 +56,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-## Project notes
-
-[View execution evidence](https://brunnojob.github.io/devstart-lab/proofs/plc-modbus-safety-controller/)
-
-A motor state machine with interlocks, a Structured Text reference, and Modbus TCP frame processing.
-
-## Run
-
-Requirements: C++20 and CMake.
-
-```sh
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
-```
-
 ## Behavior
 
-Function 3 reads registers; function 6 restricts writes to the authorized command. Invalid MBAP frames and repeated sequences are rejected. Validate the logic on the PLC and its physical interlocks before controlling equipment.
+Function 3 reads registers; function 6 restricts writes to the authorized command. Invalid MBAP frames are rejected, and the controller state limits when start and reset are accepted. Validate the logic on the PLC and its physical interlocks before controlling equipment.
 
 ## Optional report archive
 
